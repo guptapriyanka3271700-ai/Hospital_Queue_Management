@@ -1,0 +1,5 @@
+PT001|John Doe|45|Male|Acute Appendicitis|9876543210|1721280000|1721281200|Served
+PT002|Jane Smith|32|Female|High Fever & Migraine|9876543211|1721280300|0|Waiting
+PT003|Robert Johnson|58|Male|Hypertension|9876543212|1721280600|0|Waiting
+PT004|Emily Davis|27|Female|Allergic Reaction|9876543213|1721280900|0|Waiting
+PT005|Michael Brown|50|Male|Chest Pain|9876543214|1721281200|0|Waiting

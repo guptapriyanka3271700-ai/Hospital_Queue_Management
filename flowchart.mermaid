@@ -1,0 +1,46 @@
+flowchart TD
+    A([Start: Hospital Queue System]) --> B[/Display Main Dashboard / CLI Menu\]
+    B --> C{Select User Action}
+    
+    C -->|1: Register Patient| D[Input Patient Details: Name, Age, Gender, Disease, Contact]
+    D --> E[Generate Unique Patient ID: PT00x]
+    E --> F[Create Patient Object with Timestamp & Status = Waiting]
+    F --> G[Enqueue Patient to FIFO Queue: std::queue push]
+    G --> H[Update Hash Map & File Persistence: patients.txt]
+    H --> I[/Display Enqueue Confirmation & Queue Position\]
+    I --> B
+
+    C -->|2: Serve Next Patient| J{Is Queue Empty?}
+    J -->|Yes| K[/Display Queue Empty Warning\]
+    J -->|No| L[Dequeue Patient from Front of FIFO Queue: pop]
+    L --> M[Set Status = Served & Record Service Timestamp]
+    M --> N[Calculate Wait Duration = ServiceTime - RegTime]
+    N --> O[Push to Served Vector Archive & Hash Map]
+    O --> P[/Print Detailed Patient Report Card\]
+    P --> B
+
+    C -->|3: Track Waiting Time| Q[Iterate Queue Elements]
+    Q --> R[Calculate Current Waiting Time = CurrentTime - RegTime]
+    R --> S[/Display Live Queue Table with Wait Timers\]
+    S --> B
+
+    C -->|4: Search Patient| T[Input Search Query: ID or Name]
+    T --> U{Found in Registry Hash Map?}
+    U -->|Yes| V[/Display Patient Report Card\]
+    U -->|No| W[/Display Record Not Found Error\]
+    V --> B
+    W --> B
+
+    C -->|5: Generate Reports| X{Select Report Type}
+    X -->|Individual Report| Y[/Generate Specific Patient Card\]
+    X -->|Overall Hospital Report| Z[/Calculate Metrics: Total Registered, Served, Waiting, Avg Wait Time\]
+    Y --> B
+    Z --> B
+
+    C -->|6: Delete Patient| AA[Input Patient ID]
+    AA --> AB[Remove from Hash Map, Queue & Served Vector]
+    AB --> AC[Save Changes to File]
+    AC --> B
+
+    C -->|7: Exit System| AD[Save Final State to patients.txt]
+    AD --> AE([End Process])

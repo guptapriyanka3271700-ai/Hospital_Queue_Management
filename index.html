@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Hospital Queue Management System using First-In-First-Out (FIFO) Queue Data Structure">
+    <title>Hospital Queue Management System | CarePulse Medical</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Top Header & Navigation -->
+    <header class="header">
+        <div class="nav-container">
+            <div class="brand">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-hospital"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>CarePulse Hospital</h1>
+                    <p class="tagline">Queue Management System (FIFO DSA)</p>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <a href="#dashboard" class="nav-link active"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+                <a href="#register" class="nav-link"><i class="fa-solid fa-user-plus"></i> Registration</a>
+                <a href="#queue" class="nav-link"><i class="fa-solid fa-list-ol"></i> Live Queue</a>
+                <a href="#reports" class="nav-link"><i class="fa-solid fa-file-invoice"></i> Reports</a>
+            </nav>
+            <div class="system-status">
+                <span class="status-indicator online"></span>
+                <span class="status-text">System Live</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-content" id="dashboard">
+        <!-- Top Stats Banner -->
+        <section class="stats-banner">
+            <div class="stat-card blue">
+                <div class="stat-icon">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="stat-total">0</h3>
+                    <p>Total Registered</p>
+                </div>
+                <div class="stat-badge"><i class="fa-solid fa-arrow-up"></i> Today</div>
+            </div>
+
+            <div class="stat-card warning">
+                <div class="stat-icon">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="stat-waiting">0</h3>
+                    <p>Currently Waiting</p>
+                </div>
+                <div class="stat-badge live">FIFO Queue</div>
+            </div>
+
+            <div class="stat-card success">
+                <div class="stat-icon">
+                    <i class="fa-solid fa-user-check"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="stat-served">0</h3>
+                    <p>Patients Served</p>
+                </div>
+                <div class="stat-badge green">Completed</div>
+            </div>
+
+            <div class="stat-card info">
+                <div class="stat-icon">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="stat-avg-wait">0s</h3>
+                    <p>Avg Wait Time</p>
+                </div>
+                <div class="stat-badge time">Real-Time</div>
+            </div>
+        </section>
+
+        <!-- Main Workspace Grid -->
+        <div class="workspace-grid">
+            <!-- Left Column: Registration Form & Queue Control -->
+            <div class="left-column">
+                <!-- Task 1: Registration Form -->
+                <div class="card form-card" id="register">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-id-card"></i> Receptionist Patient Registration</h2>
+                        <span class="badge auto-id" id="next-id-badge">Next ID: PT001</span>
+                    </div>
+                    <form id="patientForm" onsubmit="event.preventDefault(); registerPatient();">
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <label for="patientName"><i class="fa-solid fa-user"></i> Full Name *</label>
+                                <input type="text" id="patientName" placeholder="e.g. John Doe" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="patientAge"><i class="fa-solid fa-cake-candles"></i> Age *</label>
+                                <input type="number" id="patientAge" min="1" max="120" placeholder="e.g. 35" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="patientGender"><i class="fa-solid fa-venus-mars"></i> Gender *</label>
+                                <select id="patientGender" required>
+                                    <option value="">Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="patientDisease"><i class="fa-solid fa-stethoscope"></i> Symptoms / Medical Condition *</label>
+                                <input type="text" id="patientDisease" placeholder="e.g. High Fever & Cough" required>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="patientContact"><i class="fa-solid fa-phone"></i> Contact Number *</label>
+                                <input type="tel" id="patientContact" placeholder="e.g. +1 555-0192" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fa-solid fa-plus-circle"></i> Register & Enqueue Patient (Task 1 & 2)
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Task 3 & Controls: Serve Patient & Quick Actions -->
+                <div class="card action-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-bolt"></i> Doctor Consultation Dispatch</h2>
+                    </div>
+                    <div class="dispatch-panel">
+                        <div class="next-patient-preview" id="next-patient-preview">
+                            <div class="preview-placeholder">
+                                <i class="fa-solid fa-user-clock"></i>
+                                <p>No Patient In Queue</p>
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-success btn-lg" onclick="serveNextPatient()" id="serveBtn">
+                                <i class="fa-solid fa-user-check"></i> Serve Next Patient (FIFO)
+                            </button>
+                            <button class="btn btn-outline" onclick="peekNextPatient()">
+                                <i class="fa-solid fa-eye"></i> View Next Patient
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Live Queue & Search -->
+            <div class="right-column" id="queue">
+                <div class="card queue-card">
+                    <div class="card-header border-bottom">
+                        <div>
+                            <h2><i class="fa-solid fa-list-ol"></i> Live Waiting Queue (Task 2 & 4)</h2>
+                            <p class="subtitle">Real-time FIFO queue ordered by registration time</p>
+                        </div>
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="searchInput" placeholder="Search by Name or ID..." onkeyup="filterQueue()">
+                        </div>
+                    </div>
+
+                    <!-- Live Queue Table -->
+                    <div class="table-responsive">
+                        <table class="data-table" id="queueTable">
+                            <thead>
+                                <tr>
+                                    <th>Pos</th>
+                                    <th>Patient ID</th>
+                                    <th>Name</th>
+                                    <th>Disease</th>
+                                    <th>Reg. Time</th>
+                                    <th>Current Waiting Time</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="queueTableBody">
+                                <!-- Dynamically populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports & History Section -->
+        <section class="reports-section" id="reports">
+            <div class="card full-width">
+                <div class="card-header flex-between">
+                    <div>
+                        <h2><i class="fa-solid fa-chart-pie"></i> Overall Hospital Analytics & History (Task 5)</h2>
+                        <p class="subtitle">Complete record of served and waiting patients</p>
+                    </div>
+                    <div class="tab-controls">
+                        <button class="tab-btn active" onclick="switchTab('served-tab', this)"><i class="fa-solid fa-history"></i> Served History</button>
+                        <button class="tab-btn" onclick="switchTab('all-tab', this)"><i class="fa-solid fa-hospital-user"></i> All Registry</button>
+                    </div>
+                </div>
+
+                <div class="tab-content active" id="served-tab">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Patient ID</th>
+                                    <th>Name</th>
+                                    <th>Age/Gender</th>
+                                    <th>Disease</th>
+                                    <th>Registration Time</th>
+                                    <th>Service Time</th>
+                                    <th>Wait Duration</th>
+                                    <th>Status</th>
+                                    <th>Report Card</th>
+                                </tr>
+                            </thead>
+                            <tbody id="servedTableBody">
+                                <!-- Served patients populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="all-tab" style="display: none;">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Age</th>
+                                    <th>Gender</th>
+                                    <th>Disease</th>
+                                    <th>Contact</th>
+                                    <th>Status</th>
+                                    <th>Report</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allRegistryTableBody">
+                                <!-- All records -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Patient Report Card Modal -->
+    <div class="modal-overlay" id="reportModal">
+        <div class="modal-content card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-notes-medical"></i> Patient Medical Report Card</h3>
+                <button class="close-btn" onclick="closeReportModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="reportCardBody">
+                <!-- Report Card Details dynamically injected -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Report</button>
+                <button class="btn btn-primary" onclick="closeReportModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <p>&copy; 2026 CarePulse Medical Systems | Data Structures & Algorithms Project (C++17 & Web)</p>
+            <p class="dsa-note"><i class="fa-solid fa-microchip"></i> Powered by First-In-First-Out (FIFO) Queue Algorithm</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
